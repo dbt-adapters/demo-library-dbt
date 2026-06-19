@@ -1,0 +1,34 @@
+name: 'snk_admin'
+version: '1.0.0'
+config-version: 2
+
+profile: 'snk_admin'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"  
+clean-targets:         
+  - "target"
+  - "dbt_packages"
+  
+on-run-start: 
+  - "{% do log('invocation id: '~invocation_id,info=True) %}"
+  # - "{{ LOG_DATABASE() if var('job_name', none) is not none }}"
+  # - "{{ LOG_TABLE() if var('job_name', none) is not none }}"
+  - "{{ LOG_START() if var('job_name', none) is not none }}"
+
+on-run-end: 
+  - "{{ LOG_UPDATE(results) if var('job_name', none) is not none }}"
+  - "{{ LOG_END() if var('job_name', none) is not none }}"
+  - DROP TABLE IF EXISTS job_execution_log_{{ invocation_id | replace("-", "") }}_{{ run_started_at.strftime("%Y%m%d%H%M%S") }}
+  - "{{ OPTIMIZE(results) }}"
+  - >
+    {% set redshift_mount = var('redshift_mount', none) %}
+    {% if redshift_mount and redshift_mount.get('auto_mount', False) %}
+      {{ RUN_REDSHIFT_MOUNT_QUERY(schemas, redshift_mount['athena_data_source_name'], redshift_mount['rs_grants']) }}
+    {% endif %}

@@ -1,0 +1,8 @@
+ersion: 2
+
+models:
+  - name: elementary_init
+    columns:
+      - name: id
+        tests:
+          - not_null

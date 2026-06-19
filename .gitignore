@@ -1,0 +1,10 @@
+
+target/
+dbt_packages/
+logs/
+.user.yml
+profiles.yml
+.venv
+venv
+.dev/notes
+.DS_Store
